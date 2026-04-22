@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BATTLEZONE XATEEF | Blood Red Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- ULTRA PREMIUM BLOOD RED VARIABLES --- */
+        :root {
+            --blood-dark: #0a0000;
+            --blood-base: #4a0000;
+            --blood-primary: #8b0000;
+            --blood-light: #ff1a1a;
+            --glass-bg: rgba(20, 0, 0, 0.25);
+            --glass-border: rgba(255, 50, 50, 0.15);
+            --glass-highlight: rgba(255, 255, 255, 0.05);
+            --text-main: #ffffff;
+            --text-muted: #ff9999;
+            --ease-ios: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* --- HARDWARE ACCELERATION & RESET --- */
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #000;
+            color: var(--text-main);
+            overflow-x: hidden;
+            overscroll-behavior-y: none; /* iOS bounce control */
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--blood-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--blood-primary); border-radius: 10px; }
+
+        /* --- DYNAMIC SCROLL WRAPPER (For Motion Blur/Skew) --- */
+        #smooth-wrapper {
+            width: 100%;
+            min-height: 100vh;
+            will-change: transform;
+            transform-origin: center top;
+        }
+
+        /* --- BACKGROUND IMMERSION --- */
+        .bg-layer {
+            position: fixed; inset: -5%; width: 110%; height: 110%;
+            background: url('1000161711.png') center/cover no-repeat;
+            filter: blur(15px) brightness(0.3) contrast(1.2);
+            z-index: -3;
+            will-change: transform;
+        }
+        .bg-gradient {
+            position: fixed; inset: 0; z-index: -2;
+            background: radial-gradient(circle at 50% 0%, rgba(139,0,0,0.3) 0%, var(--blood-dark) 80%);
+        }
+        .particles-canvas {
+            position: fixed; inset: 0; z-index: -1; pointer-events: none;
+        }
+
+        /* --- PREMIUM GLASSMORPHISM UTILITIES --- */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(150%);
+            -webkit-backdrop-filter: blur(20px) saturate(150%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6), inset 0 1px 0 var(--glass-highlight);
+            border-radius: 24px;
+        }
+
+        /* Custom Glass Icons (Replacing Emojis) */
+        .glass-icon-container {
+            width: 64px; height: 64px;
+            margin: 0 auto 20px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(255,26,26,0.1), rgba(139,0,0,0.05));
+            border: 1px solid rgba(255, 26, 26, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: inset 0 0 15px rgba(255,26,26,0.1), 0 10px 20px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s var(--ease-ios);
+        }
+        .glass-icon-container::after {
+            content: ''; position: absolute; top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: linear-gradient(to bottom right, rgba(255,255,255,0.2) 0%, transparent 40%, transparent 100%);
+            transform: rotate(45deg);
+        }
+        .glass-icon-container svg {
+            width: 32px; height: 32px;
+            fill: none; stroke: var(--blood-light);
+            stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+            filter: drop-shadow(0 0 8px var(--blood-light));
+            z-index: 2;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            text-align: center; padding: 2rem;
+            position: relative; z-index: 10;
+        }
+
+        .blood-glitch {
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(3.5rem, 8vw, 7rem);
+            font-weight: 700; text-transform: uppercase;
+            color: transparent;
+            -webkit-text-stroke: 1px var(--blood-light);
+            text-shadow: 0 0 30px rgba(255,26,26,0.4);
+            position: relative;
+            letter-spacing: 2px;
+        }
+        .blood-glitch::before, .blood-glitch::after {
+            content: attr(data-text);
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            color: var(--text-main);
+            -webkit-text-stroke: 0px;
+            opacity: 0.8;
+        }
+        .blood-glitch::before {
+            left: 2px; text-shadow: -2px 0 var(--blood-light);
+            animation: glitch-anim-1 4s infinite linear alternate-reverse;
+        }
+        .blood-glitch::after {
+            left: -2px; text-shadow: 2px 0 #000;
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+
+        .tagline {
+            font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+            color: var(--text-muted);
+            letter-spacing: 4px; margin: 20px 0 50px;
+            font-weight: 500; text-transform: uppercase;
+        }
+
+        /* Ultra Premium Button */
+        .btn-glass {
+            position: relative; display: inline-flex; align-items: center; justify-content: center;
+            padding: 18px 45px; font-family: 'Oswald', sans-serif;
+            font-size: 1.5rem; font-weight: 700; letter-spacing: 1px;
+            color: var(--text-main); text-decoration: none; text-transform: uppercase;
+            background: linear-gradient(135deg, rgba(139,0,0,0.6), rgba(74,0,0,0.8));
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,26,26,0.4);
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(139,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.2);
+            overflow: hidden; transition: all 0.4s var(--ease-ios);
+            will-change: transform, box-shadow;
+        }
+        .btn-glass::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transform: skewX(-20deg); transition: 0.5s;
+        }
+        .btn-glass:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(255,26,26,0.6), inset 0 2px 0 rgba(255,255,255,0.4);
+            border-color: var(--blood-light);
+        }
+        .btn-glass:hover::before { left: 150%; }
+        .btn-glass:active { transform: translateY(2px) scale(0.98); }
+
+        /* --- 3D GLASS CARDS --- */
+        .features-section {
+            padding: 100px 20px; max-width: 1200px; margin: 0 auto;
+            position: relative; z-index: 10;
+        }
+        .section-header {
+            text-align: center; font-family: 'Oswald', sans-serif;
+            font-size: 3rem; color: var(--text-main); margin-bottom: 60px;
+            text-transform: uppercase; text-shadow: 0 0 20px var(--blood-primary);
+        }
+
+        .glass-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;
+            perspective: 1500px;
+        }
+        
+        .glass-card {
+            padding: 40px 30px; text-align: center;
+            transform-style: preserve-3d;
+            transition: transform 0.6s var(--ease-ios), border-color 0.4s;
+            will-change: transform;
+            cursor: pointer;
+        }
+        .glass-card h3 {
+            font-family: 'Oswald', sans-serif; font-size: 1.8rem; margin-bottom: 15px;
+            color: var(--text-main); transform: translateZ(30px);
+        }
+        .glass-card p {
+            color: var(--text-muted); font-size: 1.1rem; line-height: 1.6;
+            transform: translateZ(20px); font-weight: 500;
+        }
+        
+        .glass-card:hover {
+            border-color: var(--blood-light);
+            background: rgba(40, 0, 0, 0.3);
+        }
+        .glass-card:hover .glass-icon-container {
+            transform: translateZ(50px) scale(1.1);
+            box-shadow: inset 0 0 20px rgba(255,26,26,0.3), 0 15px 30px rgba(0,0,0,0.8);
+            border-color: var(--blood-light);
+        }
+
+        /* --- FOOTER / TRUST BADGE --- */
+        .footer-glass {
+            padding: 80px 20px; text-align: center;
+            position: relative; z-index: 10;
+        }
+        .trust-badge {
+            display: inline-flex; align-items: center; gap: 15px;
+            padding: 12px 30px; border-radius: 40px;
+            font-size: 1.2rem; font-weight: 600; letter-spacing: 1px;
+            margin-bottom: 40px;
+        }
+        .trust-badge svg {
+            width: 24px; height: 24px; fill: none; stroke: var(--blood-light);
+            stroke-width: 2; filter: drop-shadow(0 0 5px var(--blood-light));
+        }
+
+        /* --- SCROLL REVEAL OPTIMIZED --- */
+        .reveal {
+            opacity: 0; transform: translateY(40px) scale(0.98);
+            transition: opacity 0.8s var(--ease-ios), transform 0.8s var(--ease-ios);
+            will-change: opacity, transform;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+        /* Keyframes */
+        @keyframes glitch-anim-1 {
+            0% { clip-path: inset(20% 0 80% 0); }
+            20% { clip-path: inset(60% 0 10% 0); }
+            40% { clip-path: inset(40% 0 50% 0); }
+            60% { clip-path: inset(80% 0 5% 0); }
+            80% { clip-path: inset(10% 0 70% 0); }
+            100% { clip-path: inset(30% 0 20% 0); }
+        }
+        @keyframes glitch-anim-2 {
+            0% { clip-path: inset(10% 0 60% 0); }
+            20% { clip-path: inset(80% 0 5% 0); }
+            40% { clip-path: inset(30% 0 20% 0); }
+            60% { clip-path: inset(70% 0 10% 0); }
+            80% { clip-path: inset(40% 0 50% 0); }
+            100% { clip-path: inset(20% 0 30% 0); }
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .glass-card { transform: none !important; } /* Disable 3D tilt on mobile for pure scrolling smoothness */
+            .glass-card:hover .glass-icon-container { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-layer" id="parallax-bg"></div>
+    <div class="bg-gradient"></div>
+    <canvas class="particles-canvas" id="particles"></canvas>
+
+    <div id="smooth-wrapper">
+
+        <section class="hero">
+            <h1 class="blood-glitch reveal visible" data-text="BATTLEZONE XATEEF">BATTLEZONE XATEEF</h1>
+            <div class="tagline reveal visible" style="transition-delay: 0.1s;">Play • Compete • Earn</div>
+            
+            <div class="reveal visible" style="transition-delay: 0.2s;">
+                <a href="https://www.mediafire.com/file/yf64wsxdr56kamx/BATTLEZONE_X_ATEEF_1.0.0.apk/file" target="_blank" class="btn-glass">
+                    Download Now
+                </a>
+            </div>
+        </section>
+
+        <section class="features-section">
+            <h2 class="section-header reveal">Turn Skills Into Real Money</h2>
+            
+            <div class="glass-grid">
+                <div class="glass-card glass-panel reveal">
+                    <div class="glass-icon-container">
+                        <svg viewBox="0 0 24 24"><path d="M8 21h8m-4-4v4m0-14v4m-5 0h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v2a2 2 0 002 2zm-2 0H3v-2h2m14 2h2v-2h-2"/></svg>
+                    </div>
+                    <h3>Real Tournaments</h3>
+                    <p>Enter high-stakes arenas with verified players. No bots, just pure competitive gaming.</p>
+                </div>
+
+                <div class="glass-card glass-panel reveal" style="transition-delay: 0.1s;">
+                    <div class="glass-icon-container">
+                        <svg viewBox="0 0 24 24"><path d="M21 12V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-5m0 0h-4a2 2 0 01-2-2v-2a2 2 0 012-2h4v4zm-12-3a1 1 0 100-2 1 1 0 000 2z"/></svg>
+                    </div>
+                    <h3>Instant Cash</h3>
+                    <p>Secure, lightning-fast withdrawals straight to your account. Your winnings, instantly.</p>
+                </div>
+
+                <div class="glass-card glass-panel reveal" style="transition-delay: 0.2s;">
+                    <div class="glass-icon-container">
+                        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    </div>
+                    <h3>Zero Wait Time</h3>
+                    <p>Ultra-fast matchmaking algorithms ensure you dive straight into the action.</p>
+                </div>
+
+                <div class="glass-card glass-panel reveal" style="transition-delay: 0.3s;">
+                    <div class="glass-icon-container">
+                        <svg viewBox="0 0 24 24"><path d="M20 12v9a2 2 0 01-2 2H6a2 2 0 01-2-2v-9m16 0h-2M4 12h2m14 0H4m16 0V7a2 2 0 00-2-2h-3m-9 0H6a2 2 0 00-2 2v5m9-5V3m0 4a2 2 0 01-2-2m2 2a2 2 0 002-2"/></svg>
+                    </div>
+                    <h3>Free Matches</h3>
+                    <p>Start with absolutely zero investment. Play free-entry matches to build your capital.</p>
+                </div>
+
+                <div class="glass-card glass-panel reveal" style="transition-delay: 0.4s;">
+                    <div class="glass-icon-container">
+                        <svg viewBox="0 0 24 24"><path d="M19 4H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2zM16 2v4M8 2v4m-5 6h18m-9 4h.01"/></svg>
+                    </div>
+                    <h3>Sunday Royale</h3>
+                    <p>Our weekly mega-event featuring massive prize pools and ultimate leaderboard glory.</p>
+                </div>
+
+                <div class="glass-card glass-panel reveal" style="transition-delay: 0.5s;">
+                    <div class="glass-icon-container">
+                        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <h3>100% Secure</h3>
+                    <p>Military-grade encryption and strict anti-cheat policies protect your gaming ecosystem.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="footer-glass">
+            <div class="trust-badge glass-panel reveal">
+                <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>TRUSTED BY ATEEF STORE</span>
+            </div>
+            <br>
+            <div class="reveal" style="transition-delay: 0.1s;">
+                <a href="https://superprofile.bio/ateefstore?utm_source=ig&utm_medium=social&utm_content=link_in_bio" target="_blank" class="btn-glass" style="font-size: 1.1rem; padding: 12px 35px; background: transparent;">
+                    Visit Official Store
+                </a>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const isMobile = window.innerWidth < 768;
+
+        /* --- iOS-LEVEL SCROLL MOTION BLUR (Skew/Stretch Effect) --- */
+        const smoothWrapper = document.getElementById('smooth-wrapper');
+        let currentScroll = window.scrollY;
+        let lastScroll = window.scrollY;
+        let velocity = 0;
+        let targetSkew = 0;
+        let currentSkew = 0;
+
+        function renderScrollEffect() {
+            currentScroll = window.scrollY;
+            velocity = currentScroll - lastScroll;
+            lastScroll = currentScroll;
+
+            // Cap velocity for safety
+            let clampedVelocity = Math.max(-50, Math.min(50, velocity));
+            
+            // Calculate target skew based on velocity (hardware accelerated "motion blur")
+            targetSkew = clampedVelocity * -0.05;
+
+            // Smoothly interpolate current skew towards target (Lerp)
+            currentSkew += (targetSkew - currentSkew) * 0.1;
+
+            // Apply transform. Negligible performance cost compared to CSS filter: blur()
+            if (Math.abs(currentSkew) > 0.01) {
+                smoothWrapper.style.transform = `skewY(${currentSkew}deg)`;
+            } else {
+                smoothWrapper.style.transform = `skewY(0deg)`;
+            }
+
+            requestAnimationFrame(renderScrollEffect);
+        }
+        requestAnimationFrame(renderScrollEffect);
+
+        /* --- OPTIMIZED INTERSECTION OBSERVER (Scroll Reveals) --- */
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px 0px -10% 0px',
+            threshold: 0.1
+        };
+
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target); // Stop observing once revealed for perf
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        /* --- HARDWARE ACCELERATED 3D TILT (PC ONLY) --- */
+        if (!isMobile) {
+            const cards = document.querySelectorAll('.glass-card');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', e => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    // Gentle, premium tilt
+                    const rotateX = ((y - centerY) / centerY) * -8; 
+                    const rotateY = ((x - centerX) / centerX) * 8;
+
+                    card.style.transform = `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = `perspective(1200px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                });
+            });
+            
+            // Subtle Parallax Background
+            const bg = document.getElementById('parallax-bg');
+            document.addEventListener('mousemove', e => {
+                const x = (e.clientX / window.innerWidth - 0.5) * 20;
+                const y = (e.clientY / window.innerHeight - 0.5) * 20;
+                bg.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+            });
+        }
+
+        /* --- ULTRA LIGHTWEIGHT BLOOD PARTICLES --- */
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const particles = [];
+        const particleCount = isMobile ? 20 : 40; // Kept very low for 60fps lock
+
+        class BloodParticle {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * canvas.height; // Initial random spawn
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 10;
+                this.size = Math.random() * 2.5 + 0.5;
+                this.speed = Math.random() * 1.5 + 0.5;
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.sway = Math.random() * Math.PI * 2;
+                this.swaySpeed = Math.random() * 0.02 + 0.01;
+            }
+            update() {
+                this.y -= this.speed;
+                this.x += Math.sin(this.sway) * 0.5;
+                this.sway += this.swaySpeed;
+                if (this.y < -10) this.reset();
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 26, 26, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < particleCount; i++) particles.push(new BloodParticle());
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+    </script>
+</body>
+</html>
